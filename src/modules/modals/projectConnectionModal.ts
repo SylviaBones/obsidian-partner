@@ -44,24 +44,24 @@ export class TrackerInputModal extends Modal {
     });
 
     // -------------------------
-    // POA / Description
+    // TRC / Description
     // -------------------------
 
     new Setting(contentEl)
-      .setName("Description / POA")
-      .setDesc("Path to the POA file")
+      .setName("Description / TRC")
+      .setDesc("Path to the TRC file")
       .addText(text => {
         this.descriptionInput = text;
 
         text
           .setValue(this.description)
-          .setPlaceholder("Select a POA file...");
+          .setPlaceholder("Select a TRC file...");
       })
       .addButton(button =>
         button
           .setIcon("search")
-          .setTooltip("Choose POA file")
-          .onClick(() => this.choosePOA())
+          .setTooltip("Choose TRC file")
+          .onClick(() => this.chooseTRC())
       );
 
     // -------------------------
@@ -138,8 +138,8 @@ export class TrackerInputModal extends Modal {
       );
   }
 
-  private async choosePOA() {
-    const modal = new POAFileSuggestModal(
+  private async chooseTRC() {
+    const modal = new TRCFileSuggestModal(
       this.app,
       (file) => {
         this.description = file.path;
@@ -182,9 +182,9 @@ export class TrackerInputModal extends Modal {
 
 
 // --------------------------------------------------
-// POA file picker
+// TRC file picker
 // --------------------------------------------------
-class POAFileSuggestModal extends FuzzySuggestModal<TFile> {
+class TRCFileSuggestModal extends FuzzySuggestModal<TFile> {
   private files: TFile[];
   private onChoose: (file: TFile) => void;
 

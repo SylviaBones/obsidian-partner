@@ -374,11 +374,11 @@ var TrackerInputModal = class extends import_obsidian2.Modal {
     contentEl.createEl("h2", {
       text: "Project Connection"
     });
-    new import_obsidian2.Setting(contentEl).setName("Description / POA").setDesc("Path to the POA file").addText((text) => {
+    new import_obsidian2.Setting(contentEl).setName("Description / TRC").setDesc("Path to the TRC file").addText((text) => {
       this.descriptionInput = text;
-      text.setValue(this.description).setPlaceholder("Select a POA file...");
+      text.setValue(this.description).setPlaceholder("Select a TRC file...");
     }).addButton(
-      (button) => button.setIcon("search").setTooltip("Choose POA file").onClick(() => this.choosePOA())
+      (button) => button.setIcon("search").setTooltip("Choose TRC file").onClick(() => this.chooseTRC())
     );
     const statusEl = contentEl.createEl("span", { text: "" });
     new import_obsidian2.Setting(contentEl).addButton((button) => {
@@ -417,8 +417,8 @@ var TrackerInputModal = class extends import_obsidian2.Modal {
       })
     );
   }
-  async choosePOA() {
-    const modal = new POAFileSuggestModal(
+  async chooseTRC() {
+    const modal = new TRCFileSuggestModal(
       this.app,
       (file) => {
         this.description = file.path;
@@ -456,7 +456,7 @@ var TrackerInputModal = class extends import_obsidian2.Modal {
     this.close();
   }
 };
-var POAFileSuggestModal = class extends import_obsidian2.FuzzySuggestModal {
+var TRCFileSuggestModal = class extends import_obsidian2.FuzzySuggestModal {
   constructor(app, onChoose) {
     super(app);
     this.files = app.vault.getMarkdownFiles();
@@ -1193,11 +1193,11 @@ function getProjectData(app) {
           });
           return;
         }
-        const poaFile = app.metadataCache.getFirstLinkpathDest(
+        const trcFile = app.metadataCache.getFirstLinkpathDest(
           description,
           projectFile.path
         );
-        if (!poaFile) {
+        if (!trcFile) {
           resolve({
             projectName,
             projectPath,
@@ -1205,14 +1205,14 @@ function getProjectData(app) {
           });
           return;
         }
-        const poaData = (_c = app.metadataCache.getFileCache(poaFile)) == null ? void 0 : _c.frontmatter;
+        const trcData = (_c = app.metadataCache.getFileCache(trcFile)) == null ? void 0 : _c.frontmatter;
         resolve({
           projectName,
           projectPath,
           description,
-          poaPath: poaFile.path,
-          idTag: poaData == null ? void 0 : poaData.idTag,
-          projectTitle: poaData == null ? void 0 : poaData.projectTitle
+          trcPath: trcFile.path,
+          idTag: trcData == null ? void 0 : trcData.idTag,
+          projectTitle: trcData == null ? void 0 : trcData.projectTitle
         });
       }
     ).open();
@@ -1230,31 +1230,31 @@ async function updateProjectDescription(app, projectPath, description) {
       fm.description = description;
     }
   );
-  const poaFile = app.metadataCache.getFirstLinkpathDest(
+  const trcFile = app.metadataCache.getFirstLinkpathDest(
     description,
     projectFile.path
   );
-  if (!poaFile) {
+  if (!trcFile) {
     return {
       projectName: projectFile.basename,
       projectPath,
       description
     };
   }
-  const poaData = (_a = app.metadataCache.getFileCache(poaFile)) == null ? void 0 : _a.frontmatter;
+  const trcData = (_a = app.metadataCache.getFileCache(trcFile)) == null ? void 0 : _a.frontmatter;
   return {
     projectName: projectFile.basename,
     projectPath,
     description,
-    poaPath: poaFile.path,
-    idTag: poaData == null ? void 0 : poaData.idTag,
-    projectTitle: poaData == null ? void 0 : poaData.projectTitle
+    trcPath: trcFile.path,
+    idTag: trcData == null ? void 0 : trcData.idTag,
+    projectTitle: trcData == null ? void 0 : trcData.projectTitle
   };
 }
-async function updatePoaProperties(app, poaPath, updates) {
-  const file = app.vault.getAbstractFileByPath(poaPath);
+async function updateTrcProperties(app, trcPath, updates) {
+  const file = app.vault.getAbstractFileByPath(trcPath);
   if (!(file instanceof import_obsidian10.TFile)) {
-    throw new Error("POA file not found");
+    throw new Error("TRC file not found");
   }
   await app.fileManager.processFrontMatter(file, (fm) => {
     if (updates.idTag !== void 0) {
@@ -1284,7 +1284,7 @@ var ObsidianPartner = class extends import_obsidian11.Plugin {
     this.api = {
       getProjectData: () => getProjectData(this.app),
       updateProjectDescription: (projectPath, description) => updateProjectDescription(this.app, projectPath, description),
-      updatePoaProperties: (poaPath, updates) => updatePoaProperties(this.app, poaPath, updates)
+      updateTrcProperties: (trcPath, updates) => updateTrcProperties(this.app, trcPath, updates)
     };
     this.addCommand({
       id: "get-project-data",

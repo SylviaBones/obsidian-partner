@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS, PartnerSettings } from "./settings/settings";
 import { CallEngine } from "./callEngine"
 import { CallRegistry } from "./modules/calls/callRegistry";
 import { registerCommands } from "./modules/commands";
-import { getProjectData, updatePoaProperties, updateProjectDescription } from "./modules/calls/getProjectData";
+import { getProjectData, updateTrcProperties, updateProjectDescription } from "./modules/calls/getProjectData";
 
 
 // Main plugin class
@@ -31,7 +31,7 @@ export default class ObsidianPartner extends Plugin {
     this.api = {
       getProjectData: () => getProjectData(this.app),
       updateProjectDescription: (projectPath: string, description: string) => updateProjectDescription(this.app, projectPath, description),
-      updatePoaProperties: (poaPath: string, updates: any) => updatePoaProperties(this.app, poaPath, updates)
+      updateTrcProperties: (trcPath: string, updates: any) => updateTrcProperties(this.app, trcPath, updates)
     };
     this.addCommand({
             id: "get-project-data",

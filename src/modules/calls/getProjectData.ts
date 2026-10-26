@@ -6,7 +6,7 @@ export interface ProjectData {
     projectName: string;
     projectPath: string;
     description: string;
-    poaPath?: string;
+    trcPath?: string;
     idTag?: string;
     projectTitle?: string;
 }
@@ -41,7 +41,7 @@ export function getProjectData(app: App): Promise<ProjectData | null> {
                 const projectCache = app.metadataCache.getFileCache(projectFile);
                 const description = projectCache?.frontmatter?.description ?? "";
 
-                // No POA connected yet.
+                // No TRC connected yet.
                 // Return the project so the repair modal can handle it.
                 if (!description) {
                     resolve({
@@ -51,7 +51,7 @@ export function getProjectData(app: App): Promise<ProjectData | null> {
                     }); return;
                 }
 
-                const poaFile =
+                const trcFile =
                     app.metadataCache.getFirstLinkpathDest(
                         description,
                         projectFile.path
@@ -59,24 +59,24 @@ export function getProjectData(app: App): Promise<ProjectData | null> {
 
                 // Description exists, but it doesn't resolve
                 // to an actual file.
-                if (!poaFile) {resolve({
+                if (!trcFile) {resolve({
                     projectName,
                     projectPath,
                     description
                     }); return;
                 }
 
-                const poaData = app.metadataCache
-                    .getFileCache(poaFile)
+                const trcData = app.metadataCache
+                    .getFileCache(trcFile)
                     ?.frontmatter;
 
                 resolve({
                     projectName,
                     projectPath,
                     description,
-                    poaPath: poaFile.path,
-                    idTag: poaData?.idTag,
-                    projectTitle: poaData?.projectTitle
+                    trcPath: trcFile.path,
+                    idTag: trcData?.idTag,
+                    projectTitle: trcData?.projectTitle
                 });
             }
         ).open();
@@ -92,20 +92,20 @@ export async function updateProjectDescription(
     const projectFile = app.vault.getAbstractFileByPath(projectPath);
     if (!(projectFile instanceof TFile)) {return null;}
 
-    // Write the POA path into the Project's description property.
+    // Write the TRC path into the Project's description property.
     await app.fileManager.processFrontMatter(projectFile,(fm) => {
             fm.description = description;
         }
     );
 
-    // Resolve the newly connected POA.
-    const poaFile =
+    // Resolve the newly connected TRC.
+    const trcFile =
         app.metadataCache.getFirstLinkpathDest(
             description,
             projectFile.path
         );
 
-    if (!poaFile) {
+    if (!trcFile) {
         return {
             projectName: projectFile.basename,
             projectPath,
@@ -113,28 +113,28 @@ export async function updateProjectDescription(
         };
     }
 
-    const poaData = app.metadataCache.getFileCache(poaFile)?.frontmatter;
+    const trcData = app.metadataCache.getFileCache(trcFile)?.frontmatter;
     return {
         projectName: projectFile.basename,
         projectPath,
         description,
-        poaPath: poaFile.path,
-        idTag: poaData?.idTag,
-        projectTitle: poaData?.projectTitle
+        trcPath: trcFile.path,
+        idTag: trcData?.idTag,
+        projectTitle: trcData?.projectTitle
     };
 }
 
-export async function updatePoaProperties(
+export async function updateTrcProperties(
   app: App,
-  poaPath: string,
+  trcPath: string,
   updates: {
     idTag?: string;
     projectTitle?: string;
   }
 ) {
-  const file = app.vault.getAbstractFileByPath(poaPath);
+  const file = app.vault.getAbstractFileByPath(trcPath);
   if (!(file instanceof TFile)) {
-    throw new Error("POA file not found");
+    throw new Error("TRC file not found");
   }
 
   await app.fileManager.processFrontMatter(file, (fm) => {
