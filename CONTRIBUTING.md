@@ -55,6 +55,7 @@ docs/                capabilities.md: the full list of everything
 - **Never overwrite someone's notes** without asking. Blocks that create things check first.
 - **Beginner-friendly calls.** A script should read like a list of steps: `op.blocks.askName(...)`, `op.blocks.createNote(...)`.
 - **Errors go through `report()`**, so people see a notice and the details are in the console with a `[Partner]` prefix.
+- **Names:** camelCase labels, a dot between levels (`storyLine.callThreads`), and in notes `partner-<type>-<label>`. See "Naming" in `docs/capabilities.md`.
 - Keep `docs/capabilities.md` in step with the code.
 
 ## Pull requests

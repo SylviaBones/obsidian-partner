@@ -2,6 +2,19 @@
 
 This is the full list of what Partner offers. The README gives the overview. This page keeps the complete list, so the README can change without losing it. Later, each bit and block can get its own page in this `docs/` folder.
 
+## Naming
+
+The same rules work in notes and in code, so a call reads the same wherever you write it.
+
+| What | Rule | Example |
+|---|---|---|
+| Partner calls in notes | `partner-<type>-<label>`, with a dash between Partner's parts | `partner-btn-addTracker`, `partner-api-…`, `partner-vw-…` |
+| Labels | camelCase | `callThreads`, `storyLine` |
+| Levels inside a label | a dot between levels | `storyLine.callThreads` (plugin, then call) |
+| In code | dots all the way | `api.storyLine.callThreads()`, `blc.pick()`, `bit.today()` |
+
+So `partner-api-storyLine.callThreads` in a note and `api.storyLine.callThreads()` in a script are the same call. (`partner-btn-`, `partner-api-` and `partner-vw-` arrive in later steps.)
+
 ## Folders
 
 Partner works from **one folder**, set in Settings → Partner folder (for example `y. Reference/partner-code`):
