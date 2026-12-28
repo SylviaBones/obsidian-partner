@@ -1,27 +1,19 @@
 {
   "name": "obsidian-partner",
-  "version": "0.0.1",
-  "description": "Modular Obsidian creative-based runtime system",
-  "keywords": [],
-  "license": "ISC",
-  "author": "",
-  "type": "commonjs",
+  "version": "0.1.0",
+  "description": "Obsidian Partner: bits and blocks for your own .js scripts",
   "main": "main.js",
   "scripts": {
-    "build": "node build.mjs",
-    "dev": "node scripts/dev.mjs"
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
+    "version": "node version-bump.mjs && git add manifest.json"
   },
-  "dependencies": {
-    "crelt": "^1.0.6",
-    "moment": "^2.29.4",
-    "react": "^19.2.7",
-    "style-mod": "^4.1.3",
-    "w3c-keyname": "^2.2.8"
-  },
+  "license": "MIT",
   "devDependencies": {
-    "esbuild": "^0.20.0",
-    "obsidian": "^1.13.1",
-    "typescript": "^5.0.0"
-  },
-  "outfile": "main.js"
+    "@types/node": "^20.0.0",
+    "esbuild": "^0.21.0",
+    "obsidian": "latest",
+    "tslib": "^2.6.0",
+    "typescript": "^5.4.0"
+  }
 }

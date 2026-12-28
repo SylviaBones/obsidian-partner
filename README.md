@@ -1,10 +1,42 @@
+# Obsidian Partner (`obs-partner`)
 
+Obsidian Partner is a small toolkit plugin. It doesn't do much by itself. Its job is to give your own `.js` scripts a set of ready-made **bits** and **blocks**, so that a script can be a short list of calls instead of a long page of code.
 
-Obsidian Partner is a modular plugin of Obsidian that gives control over various aspects over workflow. 
+Think of it as Templater, but a script can also live on as a button, a command, or a value that updates every time you view the note. It can also be called inline, right in the middle of your text.
 
-## Snippets & Calls 
-Useful for creating inline code calls within notes, especially for inline buttons and other repeatable, but quickly accessible codes.
-Currently, snippets are .js code notes in a specified folder that can be called upon via an inline backtick phrase. 
-Phrasing starts with the backtick, and "partner", and then uses hyphens between each word, with btn representing a button, vw is a view. So, for instance "`partner-btn-pm-modal`" is what I use to trigger the code in my snippets folder which pushes a hidden command that opens the task manager of a project ( in Project Manager Plugin ) based upon a property in the project page the button is located on.
-Note: Views are a placeholder as of now, and will be expanded upon concurrently to other coming advancements. 
-To use a call, tie a snippet to a phrase when you add the call in the settings pane. Then, use backticks and the given phrase to call the snippet inline on your note. 
+## The three levels
+
+| Level | What it is | Example |
+|---|---|---|
+| **Bit** | A tiny function that does one small, repeatable job | today's date, the time, a note's properties |
+| **Block** | One or more bits in a row that do one whole job, and nothing else | a button, pick from a list, create a note from a template |
+| **Script** | Your own `.js` file in the vault: bits and blocks working together | Thot Capture, a StoryLine index button |
+
+You can write your own blocks too. Put them in the **Blocks folder**, and they work the same as the built-in ones.
+
+## Settings
+
+| Setting | What it's for | Default |
+|---|---|---|
+| Scripts folder | Your `.js` scripts | `partner-snippets` |
+| Blocks folder | Blocks you write yourself | `partner-blocks` |
+
+## Bits
+
+| Bit | What it does |
+|---|---|
+| `cleanFolderPath(path)` | Tidies a typed folder path (no spaces or slashes at the ends) |
+
+## Blocks
+
+None yet. The first ones come in the next steps.
+
+## Building it
+
+```
+npm install
+npm run dev     # rebuilds main.js every time a file changes
+npm run build   # checks the types, then builds main.js once
+```
+
+To release, run `npm version patch` (or `minor`), push the tag, or publish a release with that tag on GitHub. The Release workflow attaches `main.js`, `manifest.json` and `styles.css`, ready for BRAT.

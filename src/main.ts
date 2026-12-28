@@ -1,78 +1,22 @@
-//main.ts
+// Obsidian Partner. This file only starts things up; the work lives in bits/, blocks/ and settings/.
 import { Plugin } from "obsidian";
-import { CorePlugin } from "./core/CorePlugin";
-import { PartnerSettingTab } from "./settings/settingsTab";
-import { DEFAULT_SETTINGS, PartnerSettings } from "./settings/settings";
-import { CallEngine } from "./callEngine"
-import { CallRegistry } from "./modules/calls/callRegistry";
-import { registerCommands } from "./modules/commands";
-import { getProjectData, updateTrcProperties, updateProjectDescription } from "./modules/calls/getProjectData";
+import type { PartnerSettings } from "./schemas/settings";
+import { DEFAULT_SETTINGS } from "./settings/defaults";
+import { PartnerSettingTab } from "./settings/SettingsTab";
 
-
-// Main plugin class
-//Bridge to Obsidian only, core logic is in CorePlugin
-
-export default class ObsidianPartner extends Plugin {
+export default class PartnerPlugin extends Plugin {
   settings!: PartnerSettings;
-  callEngine!: CallEngine;
-  callRegistry!: CallRegistry;
-  api!: any;
-  core = new CorePlugin();
 
   async onload() {
-    console.log("Loading Obsidian Partner ...");
-    this.settings = Object.assign(
-      {},
-      DEFAULT_SETTINGS,
-      await this.loadData()
-    );
-    registerCommands(this);
-
-    this.api = {
-      getProjectData: () => getProjectData(this.app),
-      updateProjectDescription: (projectPath: string, description: string) => updateProjectDescription(this.app, projectPath, description),
-      updateTrcProperties: (trcPath: string, updates: any) => updateTrcProperties(this.app, trcPath, updates)
-    };
-    this.addCommand({
-            id: "get-project-data",
-            name: "Get Project Data",
-            callback: async () => {
-                const data = await getProjectData(this.app);
-                console.log(data);
-            }
-    });
-    this.callRegistry = new CallRegistry();
-    this.callRegistry.load(this.settings.calls as any)
-
-    this.settings.calls ??= [];
-    this.settings.snippetFolder ??= DEFAULT_SETTINGS.snippetFolder;
-    
-    this.addSettingTab(
-      new PartnerSettingTab(this.app, this)
-    );
-    this.callEngine = new CallEngine(this);
-    this.callEngine.init();
-
-    this.core.init(this);       // give core access to plugin
-    this.app.workspace.onLayoutReady(() => {
-      console.log("[Partner] Workspace ready — starting runtime");
-
-      this.core.onload().catch(err => {
-          console.error(
-              "[Partner] Runtime initialization failed:",
-              err
-          );
-      });
-  });  // let core do everything
+    await this.loadSettings();
+    this.addSettingTab(new PartnerSettingTab(this.app, this));
   }
 
-  async SaveSettings() {
+  async loadSettings() {
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+  }
+
+  async saveSettings() {
     await this.saveData(this.settings);
-    this.callRegistry.load(this.settings.calls as any)
-  }
-
-  onunload() {
-    this.core.onunload();
-    console.log("Obsidian Partner unloaded");
   }
 }

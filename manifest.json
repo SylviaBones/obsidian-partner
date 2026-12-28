@@ -1,9 +1,9 @@
 {
   "id": "obsidian-partner",
   "name": "Obsidian Partner",
-  "version": "0.0.1",
-  "minAppVersion": "0.15.0",
-  "description": "A modular runtime system for Obsidian creative-based workflows",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Build your own tools from small building blocks: write a .js script, then run it as a command, an inline button or a live value in a note.",
   "author": "Sylvia Bones",
-  "main": "main.js"
+  "isDesktopOnly": false
 }
