@@ -15,3 +15,9 @@ export function joinPath(...parts: string[]): string {
 export function baseName(path: string): string {
   return (path.split("/").pop() ?? path).replace(/\.[^.]+$/, "");
 }
+
+/** The folder part of a path, e.g. "a/b/c.md" = "a/b" ("" for a file at the vault root). */
+export function parentFolder(path: string): string {
+  const i = path.lastIndexOf("/");
+  return i === -1 ? "" : path.slice(0, i);
+}

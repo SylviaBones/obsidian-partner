@@ -1,12 +1,14 @@
-import { App, PluginSettingTab, Setting, debounce } from "obsidian";
+// Partner's settings page: a tab bar, then the chosen tab. Each tab lives in its own file in tabs/.
+import { App, PluginSettingTab } from "obsidian";
 import type PartnerPlugin from "../main";
-import { SUBFOLDERS } from "../schemas/folders";
-import { cleanFolderPath } from "../bits/folders";
-import { templatesFolder } from "../bits/templates";
+import type { SettingsTabSpec } from "../schemas/settingsTab";
+import { generalTab } from "./tabs/general";
+import { extrasTab } from "./tabs/extras";
+
+const TABS: SettingsTabSpec[] = [generalTab, extrasTab];
 
 export class PartnerSettingTab extends PluginSettingTab {
-  /** Reload once you stop typing, not on every key. */
-  private reloadLater = debounce(() => void this.plugin.partner.reload(), 1000, true);
+  private current = TABS[0].id;
 
   constructor(app: App, private plugin: PartnerPlugin) {
     super(app, plugin);
@@ -15,42 +17,18 @@ export class PartnerSettingTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
-    const s = this.plugin.settings;
 
-    new Setting(containerEl).setName("Folders").setHeading();
+    const bar = containerEl.createDiv({ cls: "partner-tab-bar" });
+    for (const tab of TABS) {
+      const btn = bar.createEl("button", { text: tab.name, cls: "partner-tab" });
+      if (tab.id === this.current) btn.addClass("is-active");
+      btn.addEventListener("click", () => {
+        this.current = tab.id;
+        this.display();
+      });
+    }
 
-    new Setting(containerEl)
-      .setName("Partner folder")
-      .setDesc(`The one folder Partner works from. Inside it: ${SUBFOLDERS.snippets}/ for your scripts and ${SUBFOLDERS.blocks}/ for your own blocks.`)
-      .addText((t) =>
-        t
-          .setPlaceholder("y. Reference/partner-code")
-          .setValue(s.partnerFolder)
-          .onChange(async (v) => {
-            s.partnerFolder = cleanFolderPath(v);
-            await this.plugin.saveSettings();
-            this.reloadLater();
-          })
-      );
-
-    const detected = templatesFolder(this.app, "");
-    new Setting(containerEl)
-      .setName("Templates folder")
-      .setDesc(detected ? `Leave empty to use ${detected} (from Templater or core Templates).` : "Folder holding your templates.")
-      .addText((t) =>
-        t
-          .setPlaceholder(detected || "y. Reference/Templates")
-          .setValue(s.templatesFolder)
-          .onChange(async (v) => {
-            s.templatesFolder = cleanFolderPath(v);
-            await this.plugin.saveSettings();
-            this.reloadLater();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName("Reload scripts and blocks")
-      .setDesc("Partner also reloads by itself when a file in the Partner folder changes.")
-      .addButton((b) => b.setButtonText("Reload").onClick(() => void this.plugin.partner.reload()));
+    const tab = TABS.find((t) => t.id === this.current) ?? TABS[0];
+    tab.render(containerEl.createDiv({ cls: "partner-tab-body" }), this.plugin, () => this.display());
   }
 }

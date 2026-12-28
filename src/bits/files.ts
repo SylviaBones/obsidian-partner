@@ -15,3 +15,11 @@ export function filesIn(app: App, folder: string, extension: string): TFile[] {
   walk(root);
   return out.sort((a, b) => a.path.localeCompare(b.path));
 }
+
+/** Make sure a folder exists, creating it (and any missing parents) if needed. */
+export async function ensureFolder(app: App, folder: string): Promise<void> {
+  if (!folder || app.vault.getAbstractFileByPath(folder)) return;
+  const i = folder.lastIndexOf("/");
+  if (i > 0) await ensureFolder(app, folder.slice(0, i));
+  await app.vault.createFolder(folder);
+}

@@ -23,6 +23,8 @@ Partner works from one folder that you choose in Settings, for example `y. Refer
 | `partner-snippets/` | Your scripts |
 | `partner-blocks/` | Blocks you write yourself |
 
+Settings → Extras → **Populate with Existing Scripts** copies the ready-made snippets and blocks (from this repo's `partner-code/` folder) into yours, skipping files you already have.
+
 Settings also has a **Templates folder**. If you leave it empty, Partner uses Templater's or core Templates' folder.
 
 ## A script in a few lines

@@ -13,6 +13,8 @@ Partner works from **one folder**, set in Settings → Partner folder (for examp
 
 Settings → Templates folder: where your templates are. If you leave it empty, Partner uses Templater's folder, or else the core Templates plugin's.
 
+**Settings → Extras → Populate with Existing Scripts** copies Partner's ready-made snippets and blocks into those two subfolders. It shows the folder and the file list first, and it never overwrites a file you already have. The ready-made files live in the repo's `partner-code/` folder and are built into the plugin.
+
 Partner reloads everything by itself when a file in the Partner folder changes. There's also the command **Reload scripts and blocks**, and a Reload button in Settings.
 
 ## Scripts
@@ -73,6 +75,8 @@ Blocks load before scripts, so every script can use them.
 | `cleanFolderPath(path)` | Tidies a typed folder path (no spaces or slashes at the ends) | `src/bits/folders.ts` |
 | `joinPath(...parts)` | Joins folder and file names into one vault path | `src/bits/folders.ts` |
 | `baseName(path)` | The file name without its folder or extension | `src/bits/folders.ts` |
+| `parentFolder(path)` | The folder part of a path | `src/bits/folders.ts` |
+| `ensureFolder(app, folder)` | Creates a folder (and missing parents) if it isn't there | `src/bits/files.ts` |
 | `filesIn(app, folder, extension)` | Every file with that extension in a folder, subfolders included | `src/bits/files.ts` |
 | `templatesFolder(app, setting?)` | The templates folder: the setting, else Templater's, else core Templates' | `src/bits/templates.ts` |
 
