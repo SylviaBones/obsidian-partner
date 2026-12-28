@@ -55,6 +55,10 @@ module.exports = function shout(text) {
 
 The full list of bits, blocks and calls is in **[docs/capabilities.md](docs/capabilities.md)**.
 
+## Working on the code
+
+Coders are welcome in the backend too, not only in scripts and blocks. See **[CONTRIBUTING.md](CONTRIBUTING.md)** for where everything lives and how to add a bit or block. Partner is MIT licensed.
+
 ## Building it
 
 ```
