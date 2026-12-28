@@ -9,12 +9,15 @@ function scriptRequire(id: string): unknown {
   throw new Error(`require("${id}") isn't available here.`);
 }
 
-/** Runs the file with `module`, `exports`, `require`, `app` and `op` ready to use inside it. */
-export function loadModule(code: string, path: string, op: unknown): unknown {
+/**
+ * Runs the file with these names ready to use inside it:
+ *   module, exports, require, app, op, and the short names bit (= op.bits), blc (= op.blocks), api (= op.api).
+ */
+export function loadModule(code: string, path: string, op: { bits: unknown; blocks: unknown; api: unknown }): unknown {
   const module: { exports: unknown } = { exports: {} };
   // The sourceURL line makes errors in the developer console point at the vault file.
-  const fn = new Function("module", "exports", "require", "app", "op", `${code}\n//# sourceURL=partner:///${encodeURI(path)}`);
-  fn(module, module.exports, scriptRequire, (window as any).app, op);
+  const fn = new Function("module", "exports", "require", "app", "op", "bit", "blc", "api", `${code}\n//# sourceURL=partner:///${encodeURI(path)}`);
+  fn(module, module.exports, scriptRequire, (window as any).app, op, op.bits, op.blocks, op.api);
   return module.exports;
 }
 

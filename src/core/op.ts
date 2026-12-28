@@ -27,6 +27,7 @@ export function buildOp(app: App, settings: PartnerSettings): Op {
     bits: BITS,
     blocks: { ...BLOCKS },
     scripts: {},
+    api: {},
     folders: folderPaths(app, settings),
   };
 }

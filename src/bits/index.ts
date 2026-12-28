@@ -7,6 +7,7 @@ import { ensureFolder, filesIn, getNote } from "./files";
 import { matches, props } from "./props";
 import { safeName, withPrefix } from "./text";
 import { now, today } from "./time";
+import { selectedText } from "./editor";
 
 export const BITS = {
   // folders and paths
@@ -29,6 +30,8 @@ export const BITS = {
   // time
   today,
   now,
+  // the note you're typing in
+  selectedText,
 };
 
 export type Bits = typeof BITS;

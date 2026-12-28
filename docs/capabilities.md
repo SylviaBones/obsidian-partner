@@ -32,19 +32,29 @@ Partner reloads everything by itself when a file in the Partner folder changes. 
 
 ## Scripts
 
-A script is a `.js` file in `partner-snippets/`. `op` (the toolkit) and `app` are already there inside the file, so a script can be just an object:
+A script is a `.js` file in `partner-snippets/`. These names are already there inside the file:
+
+| Name | What it is |
+|---|---|
+| `bit` | Every bit (same as `op.bits`) |
+| `blc` | Every block (same as `op.blocks`) |
+| `api` | Calls into other plugins, by plugin: `api.storyLine.callThreads()` (same as `op.api`; filled in by the API explorer, a later step) |
+| `op` | All of the toolkit together |
+| `app` | Obsidian's `app` |
+
+So a script can be just an object:
 
 ```js
 module.exports = {
   // Adds the command "Run <file name>"
   async run() {
-    const name = await op.blocks.askName({ template: "T.WebThot" });
+    const name = await blc.askName({ template: "T.WebThot" });
     if (!name) return;
-    await op.blocks.createNote({ name, folder: "WebThots", template: "T.WebThot" });
+    await blc.createNote({ name, folder: "WebThots", template: "T.WebThot" });
   },
   // Your own named commands
   commands: [
-    { id: "hello", name: "Say hello", run() { op.blocks.notice("Hello"); } },
+    { id: "hello", name: "Say hello", run() { blc.notice("Hello"); } },
   ],
   // Functions other scripts reach as op.scripts["<file name>"].<name>
   api: {
@@ -72,7 +82,7 @@ module.exports = {
 };
 ```
 
-A single function is named after the function (`shout`), or after the file if the function has no name. `op` is there inside block files too, so your blocks can use bits and other blocks. Blocks load before scripts, so every script can use them.
+A single function is named after the function (`shout`), or after the file if the function has no name. `bit`, `blc`, `api` and `op` are there inside block files too, so your blocks can use bits and other blocks. Blocks load before scripts, so every script can use them.
 
 ## `op`, the toolkit
 
@@ -83,6 +93,7 @@ A single function is named after the function (`shout`), or after the file if th
 | `op.bits` | Every bit (below) |
 | `op.blocks` | Every block: built-in ones, plus yours |
 | `op.scripts` | Every script's `api`, by file name |
+| `op.api` | Calls into other plugins, grouped by plugin (the API explorer fills this in later) |
 | `op.folders` | `partner`, `snippets`, `blocks`, `templates`: the paths from Settings |
 
 ## Bits
@@ -104,6 +115,7 @@ A single function is named after the function (`shout`), or after the file if th
 | `safeName(name)` | Removes characters a note name can't have | `src/bits/text.ts` |
 | `today(format = "YYYY-MM-DD")` | Today's date, in any [moment format](https://momentjs.com/docs/#/displaying/format/) | `src/bits/time.ts` |
 | `now(format = "HH:mm")` | The time right now | `src/bits/time.ts` |
+| `selectedText()` | The text highlighted in the open note (`""` if none) | `src/bits/editor.ts` |
 
 ## Blocks
 
@@ -119,7 +131,19 @@ A single function is named after the function (`shout`), or after the file if th
 | `createNote({ name, folder, template, properties, open })` | Creates a note, from a template if given (Templater runs when installed). Missing folders are created. If the note exists, it's opened instead and never overwritten. | `src/blocks/createNote.ts` |
 | `findTemplate(nameOrPath)` | A template by name, by path inside the templates folder, or by full path | `src/blocks/createNote.ts` |
 | `openNote(note, { newTab })` | Opens a note, or switches to its tab if it's already open | `src/blocks/openNote.ts` |
+| `addToNote(note, text, { heading })` | Adds text to the end of a note, or to the end of a heading's section (the heading is added if missing) | `src/blocks/addToNote.ts` |
 | `findNotes({ where, folder, tag, name })` | Notes matching properties (`where: { type: "conglomerate" }`), a folder, a tag or part of a name, sorted by name | `src/blocks/findNotes.ts` |
+
+## Ready-made scripts and blocks
+
+In the repo's `partner-code/`, and added to your vault by Settings → Extras:
+
+| File | What it does |
+|---|---|
+| `partner-snippets/hello.js` | Example: "Run hello" and "Hello: make a note" |
+| `partner-snippets/conglomerate.js` | "Add selection to a conglomerate": adds highlighted text to a conglomerate you pick (or make). Folder and template are set at the top of the file. |
+| `partner-blocks/shout.js` | Example block: `blc.shout("hi")` = `"HI!"` |
+| `partner-blocks/pickConglomerate.js` | `blc.pickConglomerate({ folder, template })`: pick a `type: conglomerate` note, or make a new one |
 
 ## Other plugins
 

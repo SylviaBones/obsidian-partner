@@ -50,6 +50,11 @@ export interface Op {
   blocks: Record<string, any>;
   /** The api of every loaded script, by file name */
   scripts: Record<string, Record<string, unknown>>;
+  /**
+   * Calls into other plugins, grouped by plugin: op.api.storyLine.callThreads().
+   * Filled in by the plugin API explorer (a later step); empty for now.
+   */
+  api: Record<string, Record<string, (...args: any[]) => unknown>>;
   /** The Partner folder's paths, as set in Settings */
   folders: { partner: string; snippets: string; blocks: string; templates: string };
 }

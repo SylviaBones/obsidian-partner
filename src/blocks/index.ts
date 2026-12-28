@@ -9,6 +9,7 @@ import { confirm } from "./confirmBlock";
 import { createNote, findTemplate } from "./createNote";
 import { openNote } from "./openNote";
 import { findNotes } from "./findNotes";
+import { addToNote } from "./addToNote";
 
 export const BLOCKS: Record<string, any> = {
   // talking with you
@@ -24,4 +25,5 @@ export const BLOCKS: Record<string, any> = {
   findTemplate,
   openNote,
   findNotes,
+  addToNote,
 };

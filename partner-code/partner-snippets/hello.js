@@ -1,11 +1,12 @@
 // A small example script for Obsidian Partner.
-// `op` is already here: op.bits (tiny helpers), op.blocks (bigger helpers), op.app (Obsidian).
+// These are already here inside every script: bit (tiny helpers), blc (blocks), api (other plugins),
+// op (all of them together) and app (Obsidian itself).
 // It adds two commands: "Run hello" and "Hello: make a note".
 
 module.exports = {
   // "Run hello": shows a message, using the shout block from partner-blocks/shout.js
   run() {
-    op.blocks.notice(op.blocks.shout("Hello from Partner! Today is " + op.bits.today("dddd")));
+    blc.notice(blc.shout("Hello from Partner! Today is " + bit.today("dddd")));
   },
 
   commands: [
@@ -13,13 +14,13 @@ module.exports = {
       id: "note",
       name: "Hello: make a note",
       async run() {
-        const name = await op.blocks.askName({ question: "Name for the note?", prefix: "HI" });
+        const name = await blc.askName({ question: "Name for the note?", prefix: "HI" });
         if (!name) return; // cancelled
 
-        await op.blocks.createNote({
+        await blc.createNote({
           name: name,
           folder: "Partner tests",
-          properties: { type: "hello", created: op.bits.today() },
+          properties: { type: "hello", created: bit.today() },
         });
       },
     },
