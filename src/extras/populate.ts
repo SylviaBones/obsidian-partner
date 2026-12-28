@@ -27,7 +27,7 @@ export async function populate(app: App, partnerFolder: string): Promise<string[
   for (const f of extras) {
     const path = joinPath(partnerFolder, f.path);
     if (app.vault.getAbstractFileByPath(path)) continue;
-    await ensureFolder(app, parentFolder(path));
+    await ensureFolder(parentFolder(path));
     await app.vault.create(path, f.content);
     created.push(path);
   }

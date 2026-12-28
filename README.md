@@ -29,13 +29,26 @@ Settings also has a **Templates folder**. If you leave it empty, Partner uses Te
 
 ## A script in a few lines
 
+`op` is already there inside every script and block file:
+
 ```js
-// y. Reference/partner-code/partner-snippets/hello.js
-module.exports = (op) => ({
-  run: () => new op.obsidian.Notice("Hello!"),          // the command "Run hello"
-  commands: [{ id: "today", name: "Show today", run: () => new op.obsidian.Notice(op.obsidian.moment().format("LL")) }],
-  api: { greet: (name) => `Hello, ${name}` },            // op.scripts.hello.greet("Sylvia")
-});
+// y. Reference/partner-code/partner-snippets/webthot.js  →  the command "Run webthot"
+module.exports = {
+  async run() {
+    const name = await op.blocks.askName({ template: "T.WebThot" });   // starts with the template's prefix, e.g. "WT "
+    if (!name) return;
+    await op.blocks.createNote({ name, folder: "WebThots", template: "T.WebThot" });
+  },
+};
+```
+
+A block of your own is just a function:
+
+```js
+// partner-blocks/shout.js  →  op.blocks.shout("hi") = "HI!"
+module.exports = function shout(text) {
+  return text.toUpperCase() + "!";
+};
 ```
 
 ## Everything it can do

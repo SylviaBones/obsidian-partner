@@ -1,5 +1,5 @@
 // Partner's modal windows, together in one file.
-import { App, Modal, Setting } from "obsidian";
+import { App, FuzzySuggestModal, Modal, Setting } from "obsidian";
 
 /** A yes/no window. Resolves true when OK is pressed, false when it's cancelled or closed. */
 export class ConfirmModal extends Modal {
@@ -38,4 +38,78 @@ export class ConfirmModal extends Modal {
 /** Open a ConfirmModal and wait for the answer. */
 export function confirm(app: App, title: string, fill: (el: HTMLElement) => void, okText = "OK"): Promise<boolean> {
   return new Promise((resolve) => new ConfirmModal(app, title, fill, okText, resolve).open());
+}
+
+/** A searchable list to pick one item from. Resolves the item, or null when closed without picking. */
+export class PickModal<T> extends FuzzySuggestModal<T> {
+  private picked = false;
+
+  constructor(app: App, private items: T[], private show: (item: T) => string, private onPick: (item: T | null) => void, placeholder?: string) {
+    super(app);
+    if (placeholder) this.setPlaceholder(placeholder);
+  }
+
+  getItems(): T[] {
+    return this.items;
+  }
+
+  getItemText(item: T): string {
+    return this.show(item);
+  }
+
+  onChooseItem(item: T): void {
+    this.picked = true;
+    this.onPick(item);
+  }
+
+  onClose(): void {
+    // onChooseItem runs after onClose, so wait a moment before deciding nothing was picked.
+    setTimeout(() => {
+      if (!this.picked) this.onPick(null);
+    }, 0);
+  }
+}
+
+/** A window with one text box. Resolves the text (Enter or OK), or null when cancelled. */
+export class TextModal extends Modal {
+  private done = false;
+  private value: string;
+
+  constructor(app: App, private question: string, private onAnswer: (text: string | null) => void, value = "", private placeholder = "") {
+    super(app);
+    this.value = value;
+  }
+
+  onOpen() {
+    this.titleEl.setText(this.question);
+    const input = this.contentEl.createEl("input", { type: "text", cls: "partner-text-input" });
+    input.value = this.value;
+    input.placeholder = this.placeholder;
+    input.addEventListener("input", () => (this.value = input.value));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        this.answer(this.value);
+      }
+    });
+    new Setting(this.contentEl)
+      .addButton((b) => b.setButtonText("OK").setCta().onClick(() => this.answer(this.value)))
+      .addButton((b) => b.setButtonText("Cancel").onClick(() => this.close()));
+    // Put the cursor at the end, after any prefix that's already filled in.
+    setTimeout(() => {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }, 0);
+  }
+
+  onClose() {
+    this.contentEl.empty();
+    if (!this.done) this.onAnswer(null);
+  }
+
+  private answer(text: string) {
+    this.done = true;
+    this.onAnswer(text);
+    this.close();
+  }
 }

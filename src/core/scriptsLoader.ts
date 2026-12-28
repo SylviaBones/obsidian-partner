@@ -8,9 +8,9 @@ import { report } from "./report";
 
 export async function loadScripts(app: App, folder: string, op: Op): Promise<LoadedScript[]> {
   const out: LoadedScript[] = [];
-  for (const file of filesIn(app, folder, "js")) {
+  for (const file of filesIn(folder, "js")) {
     try {
-      const definition = await resolveExport<ScriptDefinition>(loadModule(await app.vault.read(file), file.path), op);
+      const definition = await resolveExport<ScriptDefinition>(loadModule(await app.vault.read(file), file.path, op), op);
       if (!definition || typeof definition !== "object") {
         report(`the script "${file.path}" didn't give back anything Partner can use.`);
         continue;

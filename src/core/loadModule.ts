@@ -9,15 +9,16 @@ function scriptRequire(id: string): unknown {
   throw new Error(`require("${id}") isn't available here.`);
 }
 
-export function loadModule(code: string, path: string): unknown {
+/** Runs the file with `module`, `exports`, `require`, `app` and `op` ready to use inside it. */
+export function loadModule(code: string, path: string, op: unknown): unknown {
   const module: { exports: unknown } = { exports: {} };
   // The sourceURL line makes errors in the developer console point at the vault file.
-  const fn = new Function("module", "exports", "require", "app", `${code}\n//# sourceURL=partner:///${encodeURI(path)}`);
-  fn(module, module.exports, scriptRequire, (window as any).app);
+  const fn = new Function("module", "exports", "require", "app", "op", `${code}\n//# sourceURL=partner:///${encodeURI(path)}`);
+  fn(module, module.exports, scriptRequire, (window as any).app, op);
   return module.exports;
 }
 
-/** module.exports can be the thing itself, or a function (op) => thing. */
+/** For scripts: module.exports can be the object itself, or a function (op) => object (the older shape). */
 export async function resolveExport<T>(exported: unknown, op: unknown): Promise<T> {
   return (typeof exported === "function" ? await exported(op) : exported) as T;
 }

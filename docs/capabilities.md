@@ -19,43 +19,47 @@ Partner reloads everything by itself when a file in the Partner folder changes. 
 
 ## Scripts
 
-A script is a `.js` file in `partner-snippets/`. It gives back an object, either directly or from a function that receives `op`, the toolkit:
+A script is a `.js` file in `partner-snippets/`. `op` (the toolkit) and `app` are already there inside the file, so a script can be just an object:
 
 ```js
-module.exports = (op) => ({
+module.exports = {
   // Adds the command "Run <file name>"
-  run: async () => {
-    new op.obsidian.Notice("Hello from " + op.folders.snippets);
+  async run() {
+    const name = await op.blocks.askName({ template: "T.WebThot" });
+    if (!name) return;
+    await op.blocks.createNote({ name, folder: "WebThots", template: "T.WebThot" });
   },
-  // Adds your own named commands
+  // Your own named commands
   commands: [
-    { id: "hello", name: "Say hello", run: () => new op.obsidian.Notice("Hello") },
+    { id: "hello", name: "Say hello", run() { op.blocks.notice("Hello"); } },
   ],
   // Functions other scripts reach as op.scripts["<file name>"].<name>
   api: {
-    greet: (name) => `Hello, ${name}`,
+    greet(name) { return "Hello, " + name; },
   },
-});
+};
 ```
 
-Every part is optional. `require("obsidian")` and `app` work inside scripts, as they do in other plugins' snippets.
+Every part is optional. `require("obsidian")` works too. The older shape, `module.exports = (op) => ({ ... })`, still works, so the first Partner's snippets keep loading.
 
 ## Your own blocks
 
-A block file in `partner-blocks/` gives back one function, which is named after the file, or an object of named functions. Either way, they join `op.blocks`:
+A block file in `partner-blocks/` gives back a function, or an object of functions. That's all there is to it:
 
 ```js
-// partner-blocks/shout.js  →  op.blocks.shout("hi") = "HI"
-module.exports = (op) => (text) => text.toUpperCase();
+// partner-blocks/shout.js  →  op.blocks.shout("hi") = "HI!"
+module.exports = function shout(text) {
+  return text.toUpperCase() + "!";
+};
 
 // partner-blocks/text-tools.js  →  op.blocks.shout and op.blocks.whisper
-module.exports = (op) => ({
-  shout: (t) => t.toUpperCase(),
-  whisper: (t) => t.toLowerCase(),
-});
+module.exports = {
+  shout(t) { return t.toUpperCase(); },
+  whisper(t) { return t.toLowerCase(); },
+};
 ```
 
-Blocks load before scripts, so every script can use them.
+A single function is named after the function (`shout`), or after the file if the function has no name. `op` is there inside block files too, so your blocks can use bits and other blocks. Blocks load before scripts, so every script can use them.
 
 ## `op`, the toolkit
 
@@ -76,13 +80,33 @@ Blocks load before scripts, so every script can use them.
 | `joinPath(...parts)` | Joins folder and file names into one vault path | `src/bits/folders.ts` |
 | `baseName(path)` | The file name without its folder or extension | `src/bits/folders.ts` |
 | `parentFolder(path)` | The folder part of a path | `src/bits/folders.ts` |
-| `ensureFolder(app, folder)` | Creates a folder (and missing parents) if it isn't there | `src/bits/files.ts` |
-| `filesIn(app, folder, extension)` | Every file with that extension in a folder, subfolders included | `src/bits/files.ts` |
-| `templatesFolder(app, setting?)` | The templates folder: the setting, else Templater's, else core Templates' | `src/bits/templates.ts` |
+| `templatesFolder()` | The templates folder: the setting, else Templater's, else core Templates' | `src/bits/templates.ts` |
+| `detectedTemplatesFolder()` | Templater's or core Templates' folder only | `src/bits/templates.ts` |
+| `filesIn(folder, extension = "md")` | Every file with that extension in a folder, subfolders included | `src/bits/files.ts` |
+| `ensureFolder(folder)` | Creates a folder (and missing parents) if it isn't there | `src/bits/files.ts` |
+| `getNote(nameOrPath)` | A note by path, path without `.md`, or name (the way links find notes) | `src/bits/files.ts` |
+| `props(note)` | A note's properties, e.g. `op.bits.props(note).type` | `src/bits/props.ts` |
+| `matches(value, wanted)` | Whether a property value matches, ignoring case (lists match if any item does) | `src/bits/props.ts` |
+| `withPrefix(prefix, name, separator = " ")` | `withPrefix("WT", "Moon")` = `"WT Moon"` (left alone if it's already there) | `src/bits/text.ts` |
+| `safeName(name)` | Removes characters a note name can't have | `src/bits/text.ts` |
+| `today(format = "YYYY-MM-DD")` | Today's date, in any [moment format](https://momentjs.com/docs/#/displaying/format/) | `src/bits/time.ts` |
+| `now(format = "HH:mm")` | The time right now | `src/bits/time.ts` |
 
 ## Blocks
 
-None built in yet. The first ones (pick from a list, a name prompt with a prefix, create from a template, find notes by property) come in step 3.
+| Block | What it does | File |
+|---|---|---|
+| `notice(text, seconds = 4)` | Shows a short message in the corner | `src/blocks/notice.ts` |
+| `pick(items, { show, createNew, placeholder })` | A searchable list. Gives back the picked item, or `null`. `createNew: true` adds "+ Create New" at the top, and picking it gives back that text. `show` is a function or a property name. Notes show their name. | `src/blocks/pick.ts` |
+| `suggester(labels, values)` | QuickAdd's suggester: shows the labels, gives back the matching value | `src/blocks/pick.ts` |
+| `ask(question, { value, placeholder })` | A text box. Gives back the text, or `null` if cancelled | `src/blocks/ask.ts` |
+| `inputPrompt(question, placeholder, value)` | QuickAdd's inputPrompt | `src/blocks/ask.ts` |
+| `askName({ question, prefix, template })` | Asks for a note name. The box starts with the prefix: yours, or else the template's `prefix` property (e.g. `prefix: WT`) | `src/blocks/ask.ts` |
+| `confirm(question, okText = "OK")` | A yes/no window. Gives back `true` or `false` | `src/blocks/confirmBlock.ts` |
+| `createNote({ name, folder, template, properties, open })` | Creates a note, from a template if given (Templater runs when installed). Missing folders are created. If the note exists, it's opened instead and never overwritten. | `src/blocks/createNote.ts` |
+| `findTemplate(nameOrPath)` | A template by name, by path inside the templates folder, or by full path | `src/blocks/createNote.ts` |
+| `openNote(note, { newTab })` | Opens a note, or switches to its tab if it's already open | `src/blocks/openNote.ts` |
+| `findNotes({ where, folder, tag, name })` | Notes matching properties (`where: { type: "conglomerate" }`), a folder, a tag or part of a name, sorted by name | `src/blocks/findNotes.ts` |
 
 ## From outside Partner
 
