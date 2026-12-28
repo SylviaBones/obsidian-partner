@@ -6,6 +6,8 @@ import { PartnerSettingTab } from "./settings/SettingsTab";
 import { Partner } from "./core/partner";
 import { buildApi, type PartnerApi } from "./api";
 import { setContext } from "./core/context";
+import { refreshReadingView, registerReadingView } from "./inline/readingView";
+import { refreshLivePreview, registerLivePreview } from "./inline/livePreview";
 
 export default class PartnerPlugin extends Plugin {
   settings!: PartnerSettings;
@@ -25,6 +27,13 @@ export default class PartnerPlugin extends Plugin {
       name: "Reload scripts and blocks",
       callback: () => void this.partner.reload(),
     });
+
+    registerReadingView(this);
+    registerLivePreview(this);
+    this.partner.onReload = () => {
+      refreshLivePreview(this);
+      refreshReadingView(this);
+    };
 
     this.partner.start();
   }

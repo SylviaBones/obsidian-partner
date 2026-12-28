@@ -12,6 +12,8 @@ export class Partner {
   readonly op: Op;
   scripts: LoadedScript[] = [];
   private commands: ScriptCommands;
+  /** Runs after every reload (main.ts uses it to redraw buttons in open notes). */
+  onReload: () => void = () => {};
   /** The reload in progress, so two reloads never run over each other. */
   private loading: Promise<void> = Promise.resolve();
 
@@ -54,6 +56,7 @@ export class Partner {
     for (const s of this.scripts) this.op.scripts[s.name] = s.definition.api ?? {};
 
     this.commands.register(this.scripts);
+    this.onReload();
   }
 
   stop(): void {

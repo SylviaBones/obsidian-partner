@@ -1,5 +1,5 @@
 // The shapes behind scripts and your own blocks.
-import type { App } from "obsidian";
+import type { App, Editor, EditorPosition, TFile } from "obsidian";
 import type { Bits } from "../bits";
 
 /** A command a script adds to the command palette. */
@@ -12,6 +12,28 @@ export interface ScriptCommand {
   run: () => unknown | Promise<unknown>;
 }
 
+/** What a button's run() is handed when you click it. */
+export interface ButtonContext {
+  /** The note the button is in */
+  file: TFile | null;
+  /** The editor, when the note is in Live Preview (not in Reading view) */
+  editor?: Editor;
+  /** Where the button's text starts and ends in the note (Live Preview only) */
+  from?: EditorPosition;
+  to?: EditorPosition;
+  /** The button itself, e.g. to change its text after a click */
+  el: HTMLButtonElement;
+  app: App;
+  obsidian: typeof import("obsidian");
+}
+
+/** A button a script offers to notes, shown wherever a note has `partner-btn-<script name>` */
+export interface ScriptButton {
+  /** The button's text (default: the script's name) */
+  label?: string;
+  run: (ctx: ButtonContext) => unknown | Promise<unknown>;
+}
+
 /**
  * What a script file gives back. Every part is optional:
  *
@@ -19,6 +41,7 @@ export interface ScriptCommand {
  *     run: async () => { ... },               // adds the command "Run <file name>"
  *     commands: [{ id, name, run }],          // adds your own named commands
  *     api: { myFunction: (x) => ... },        // others reach it as op.scripts["<file name>"].myFunction
+ *     button: { label: "Go", run: (ctx) => ... },  // `partner-btn-<file name>` in a note
  *   });
  *
  * module.exports can also be the object itself, without the (op) => part.
@@ -27,6 +50,11 @@ export interface ScriptDefinition {
   run?: () => unknown | Promise<unknown>;
   commands?: ScriptCommand[];
   api?: Record<string, unknown>;
+  /** `partner-btn-<script name>` in a note shows this button. Without one, the button runs run(). */
+  button?: ScriptButton;
+  /** The first Partner's button shape: { label, onClick(context) }. Still works. */
+  label?: string;
+  onClick?: (ctx: ButtonContext) => unknown | Promise<unknown>;
 }
 
 /** A script once it has loaded. */

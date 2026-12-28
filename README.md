@@ -51,6 +51,10 @@ module.exports = function shout(text) {
 };
 ```
 
+## Buttons in notes
+
+Write `` `partner-btn-hello` `` in a note and it becomes a button that runs `hello.js`. `` `partner-btn-hello.note` `` runs that script's `note` command.
+
 ## Everything it can do
 
 The full list of bits, blocks and calls is in **[docs/capabilities.md](docs/capabilities.md)**.

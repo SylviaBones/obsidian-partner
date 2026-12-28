@@ -13,7 +13,7 @@ The same rules work in notes and in code, so a call reads the same wherever you 
 | Levels inside a label | a dot between levels | `storyLine.callThreads` (plugin, then call) |
 | In code | dots all the way | `api.storyLine.callThreads()`, `blc.pick()`, `bit.today()` |
 
-So `partner-api-storyLine.callThreads` in a note and `api.storyLine.callThreads()` in a script are the same call. (`partner-btn-`, `partner-api-` and `partner-vw-` arrive in later steps.)
+So `partner-api-storyLine.callThreads` in a note and `api.storyLine.callThreads()` in a script are the same call. (`partner-btn-` works now. `partner-api-` and `partner-vw-` arrive in later steps.)
 
 ## Folders
 
@@ -64,6 +64,32 @@ module.exports = {
 ```
 
 Every part is optional. `require("obsidian")` works too. The older shape, `module.exports = (op) => ({ ... })`, still works, so the first Partner's snippets keep loading.
+
+## Inline buttons
+
+Write a call in inline code (backticks) anywhere in a note. It shows as a button in Reading view and Live Preview. In Live Preview, put your cursor on it to see and edit the text again.
+
+| In the note | The button |
+|---|---|
+| `` `partner-btn-hello` `` | The script `hello.js`: its `button`, or else its `run()` |
+| `` `partner-btn-hello.note` `` | The command with id `note` in `hello.js` (its text is the command's name) |
+
+A script's button:
+
+```js
+module.exports = {
+  button: {
+    label: "👋 Hello",        // the button's text (default: the script's name)
+    run(ctx) {                // ctx: file (the note it's in), editor, from, to (Live Preview only), el (the button)
+      blc.notice("Hello from " + ctx.file.basename);
+    },
+  },
+};
+```
+
+The first Partner's snippets, `module.exports = ({ app }) => ({ label, onClick(context) })`, still work as buttons. Their old `promptTracker` helper isn't part of the new Partner (it belongs to Atelier).
+
+A button whose script isn't there shows dimmed, with a dashed red edge. The script is looked up again on every click, so after you edit a script, its buttons run the new version.
 
 ## Your own blocks
 
@@ -140,7 +166,7 @@ In the repo's `partner-code/`, and added to your vault by Settings → Extras:
 
 | File | What it does |
 |---|---|
-| `partner-snippets/hello.js` | Example: "Run hello" and "Hello: make a note" |
+| `partner-snippets/hello.js` | Example: "Run hello", "Hello: make a note", and the button `partner-btn-hello` |
 | `partner-snippets/conglomerate.js` | "Add selection to a conglomerate": adds highlighted text to a conglomerate you pick (or make). Folder and template are set at the top of the file. |
 | `partner-blocks/shout.js` | Example block: `blc.shout("hi")` = `"HI!"` |
 | `partner-blocks/pickConglomerate.js` | `blc.pickConglomerate({ folder, template })`: pick a `type: conglomerate` note, or make a new one |
