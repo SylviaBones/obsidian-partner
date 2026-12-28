@@ -14,22 +14,33 @@ Think of it as Templater, but a script can also live on as a button, a command, 
 
 You can write your own blocks too. Put them in the **Blocks folder**, and they work the same as the built-in ones.
 
-## Settings
+## Folders
 
-| Setting | What it's for | Default |
-|---|---|---|
-| Scripts folder | Your `.js` scripts | `partner-snippets` |
-| Blocks folder | Blocks you write yourself | `partner-blocks` |
+Partner works from one folder that you choose in Settings, for example `y. Reference/partner-code`. Inside it:
 
-## Bits
-
-| Bit | What it does |
+| Subfolder | What goes in it |
 |---|---|
-| `cleanFolderPath(path)` | Tidies a typed folder path (no spaces or slashes at the ends) |
+| `partner-snippets/` | Your scripts |
+| `partner-blocks/` | Blocks you write yourself |
 
-## Blocks
+Settings → Extras → **Populate with Existing Scripts** copies the ready-made snippets and blocks (from this repo's `partner-code/` folder) into yours, skipping files you already have.
 
-None yet. The first ones come in the next steps.
+Settings also has a **Templates folder**. If you leave it empty, Partner uses Templater's or core Templates' folder.
+
+## A script in a few lines
+
+```js
+// y. Reference/partner-code/partner-snippets/hello.js
+module.exports = (op) => ({
+  run: () => new op.obsidian.Notice("Hello!"),          // the command "Run hello"
+  commands: [{ id: "today", name: "Show today", run: () => new op.obsidian.Notice(op.obsidian.moment().format("LL")) }],
+  api: { greet: (name) => `Hello, ${name}` },            // op.scripts.hello.greet("Sylvia")
+});
+```
+
+## Everything it can do
+
+The full list of bits, blocks and calls is in **[docs/capabilities.md](docs/capabilities.md)**.
 
 ## Building it
 

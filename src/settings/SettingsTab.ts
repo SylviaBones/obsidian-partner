@@ -1,8 +1,15 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+// Partner's settings page: a tab bar, then the chosen tab. Each tab lives in its own file in tabs/.
+import { App, PluginSettingTab } from "obsidian";
 import type PartnerPlugin from "../main";
-import { cleanFolderPath } from "../bits/folders";
+import type { SettingsTabSpec } from "../schemas/settingsTab";
+import { generalTab } from "./tabs/general";
+import { extrasTab } from "./tabs/extras";
+
+const TABS: SettingsTabSpec[] = [generalTab, extrasTab];
 
 export class PartnerSettingTab extends PluginSettingTab {
+  private current = TABS[0].id;
+
   constructor(app: App, private plugin: PartnerPlugin) {
     super(app, plugin);
   }
@@ -11,32 +18,17 @@ export class PartnerSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    new Setting(containerEl).setName("Folders").setHeading();
+    const bar = containerEl.createDiv({ cls: "partner-tab-bar" });
+    for (const tab of TABS) {
+      const btn = bar.createEl("button", { text: tab.name, cls: "partner-tab" });
+      if (tab.id === this.current) btn.addClass("is-active");
+      btn.addEventListener("click", () => {
+        this.current = tab.id;
+        this.display();
+      });
+    }
 
-    new Setting(containerEl)
-      .setName("Scripts folder")
-      .setDesc("Vault folder holding your .js scripts.")
-      .addText((t) =>
-        t
-          .setPlaceholder("partner-snippets")
-          .setValue(this.plugin.settings.scriptsFolder)
-          .onChange(async (v) => {
-            this.plugin.settings.scriptsFolder = cleanFolderPath(v);
-            await this.plugin.saveSettings();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName("Blocks folder")
-      .setDesc("Vault folder holding blocks you write yourself (.js files).")
-      .addText((t) =>
-        t
-          .setPlaceholder("partner-blocks")
-          .setValue(this.plugin.settings.blocksFolder)
-          .onChange(async (v) => {
-            this.plugin.settings.blocksFolder = cleanFolderPath(v);
-            await this.plugin.saveSettings();
-          })
-      );
+    const tab = TABS.find((t) => t.id === this.current) ?? TABS[0];
+    tab.render(containerEl.createDiv({ cls: "partner-tab-body" }), this.plugin, () => this.display());
   }
 }

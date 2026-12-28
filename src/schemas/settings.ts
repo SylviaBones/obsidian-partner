@@ -1,8 +1,11 @@
 // The shape of Obsidian Partner's settings (saved in data.json).
 
 export interface PartnerSettings {
-  /** Vault folder holding your scripts (.js files). Each one can add commands, API functions and inline buttons. */
-  scriptsFolder: string;
-  /** Vault folder holding blocks you write yourself. They work the same as the built-in blocks. */
-  blocksFolder: string;
+  /**
+   * The one folder Partner works from, e.g. "y. Reference/partner-code".
+   * Your scripts, your own blocks and (later) assets live in its subfolders (see schemas/folders.ts).
+   */
+  partnerFolder: string;
+  /** Folder holding your templates. Empty = use Templater's folder, else the core Templates plugin's. */
+  templatesFolder: string;
 }

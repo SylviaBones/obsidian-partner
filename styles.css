@@ -1,0 +1,15 @@
+/* Settings tab bar */
+.partner-tab-bar {
+  display: flex;
+  gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.partner-tab {
+  padding: 4px 12px;
+}
+.partner-tab.is-active {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
