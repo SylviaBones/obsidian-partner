@@ -70,12 +70,12 @@ Every part is optional. `require("obsidian")` works too. The older shape, `modul
 A block file in `partner-blocks/` gives back a function, or an object of functions. That's all there is to it:
 
 ```js
-// partner-blocks/shout.js  →  op.blocks.shout("hi") = "HI!"
+// partner-blocks/shout.js  →  blc.shout("hi") = "HI!"
 module.exports = function shout(text) {
   return text.toUpperCase() + "!";
 };
 
-// partner-blocks/text-tools.js  →  op.blocks.shout and op.blocks.whisper
+// partner-blocks/text-tools.js  →  blc.shout and blc.whisper
 module.exports = {
   shout(t) { return t.toUpperCase(); },
   whisper(t) { return t.toLowerCase(); },
