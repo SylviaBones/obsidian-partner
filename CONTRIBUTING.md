@@ -36,6 +36,8 @@ src/
   schemas/           types and shapes, nothing that runs
   settings/          the settings page; each tab is its own file in settings/tabs/
   extras/            Settings → Extras (copying the ready-made scripts)
+  pluginApis/        Settings → Plugin APIs: explore.ts finds functions in plugins, calls.ts runs saved calls
+  inline/            partner-btn- and partner-api- calls inside notes (Reading view and Live Preview)
   api/               what other plugins reach through app.plugins.plugins["obsidian-partner"].api
 partner-code/        ready-made snippets and blocks, built into the plugin
 docs/                capabilities.md: the full list of everything

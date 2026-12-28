@@ -32,3 +32,19 @@
 .partner-text-input {
   width: 100%;
 }
+
+/* `partner-api-...` answers in notes */
+.partner-api-value {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--background-modifier-hover);
+}
+.partner-api-value.is-missing {
+  color: var(--text-error);
+  text-decoration: underline dashed;
+}
+
+/* Settings → Plugin APIs */
+.partner-api-group {
+  margin: 12px 0 0;
+}

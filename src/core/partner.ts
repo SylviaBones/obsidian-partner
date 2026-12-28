@@ -7,6 +7,7 @@ import { buildOp, folderPaths } from "./op";
 import { loadBlocks } from "./blocksLoader";
 import { loadScripts } from "./scriptsLoader";
 import { ScriptCommands } from "./commands";
+import { fillApi } from "../pluginApis/calls";
 
 export class Partner {
   readonly op: Op;
@@ -48,6 +49,7 @@ export class Partner {
   private async load(): Promise<void> {
     const app = this.plugin.app;
     this.op.folders = folderPaths(app, this.plugin.settings);
+    fillApi(this.op.api, this.plugin.settings.savedCalls);
     await loadBlocks(app, this.op.folders.blocks, this.op);
     this.scripts = await loadScripts(app, this.op.folders.snippets, this.op);
 
@@ -56,6 +58,12 @@ export class Partner {
     for (const s of this.scripts) this.op.scripts[s.name] = s.definition.api ?? {};
 
     this.commands.register(this.scripts);
+    this.onReload();
+  }
+
+  /** Update api.<plugin>.<label> after saved calls change in Settings, and redraw calls in open notes. */
+  refreshApi(): void {
+    fillApi(this.op.api, this.plugin.settings.savedCalls);
     this.onReload();
   }
 

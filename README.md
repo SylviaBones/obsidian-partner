@@ -55,6 +55,10 @@ module.exports = function shout(text) {
 
 Write `` `partner-btn-hello` `` in a note and it becomes a button that runs `hello.js`. `` `partner-btn-hello.note` `` runs that script's `note` command.
 
+## Other plugins' functions
+
+Settings → **Plugin APIs** lists the functions inside your other plugins. Copy one, or save it under a label like `storyLine.getCategories`. Then use it as `api.storyLine.getCategories()` in scripts, or as `` `partner-api-storyLine.getCategories` `` in a note, which shows the answer.
+
 ## Everything it can do
 
 The full list of bits, blocks and calls is in **[docs/capabilities.md](docs/capabilities.md)**.

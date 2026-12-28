@@ -5,7 +5,7 @@ import { baseName, cleanFolderPath, joinPath, parentFolder } from "./folders";
 import { detectedTemplatesFolder, templatesFolder } from "./templates";
 import { ensureFolder, filesIn, getNote } from "./files";
 import { matches, props } from "./props";
-import { safeName, withPrefix } from "./text";
+import { camelCase, safeName, withPrefix } from "./text";
 import { now, today } from "./time";
 import { selectedText } from "./editor";
 
@@ -27,6 +27,7 @@ export const BITS = {
   // text
   withPrefix,
   safeName,
+  camelCase,
   // time
   today,
   now,
