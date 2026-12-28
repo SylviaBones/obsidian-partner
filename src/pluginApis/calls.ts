@@ -23,6 +23,14 @@ export function fillApi(target: Record<string, Record<string, (...args: any[]) =
   }
 }
 
+/** Names that usually only read something (getX, listX, findX, ...). Used to pick the starting autoRun. */
+const READS = /^(get|list|find|count|has|is|all|read|search|lookup|show)([A-Z_]|$)/;
+
+/** A good starting value for autoRun: on for calls whose name says they only read, off for the rest. */
+export function looksReadOnly(path: string): boolean {
+  return READS.test(path.split(".").pop() ?? "");
+}
+
 /** The text to copy for a saved call: in a script, or in a note. */
 export function callSnippets(c: SavedCall): { code: string; note: string; direct: string } {
   return {

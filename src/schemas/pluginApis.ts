@@ -10,6 +10,12 @@ export interface SavedCall {
   label: string;
   /** Where the function sits inside the plugin, e.g. "codexManager.getCategories" */
   path: string;
+  /**
+   * true: `partner-api-…` in a note runs the call by itself every time the note is shown.
+   * false (or missing): the note shows a button, and the call runs only when you click it.
+   * Only turn it on for calls that just read something, never for ones that create, change or delete.
+   */
+  autoRun?: boolean;
 }
 
 /** A function found inside a plugin by the explorer. */

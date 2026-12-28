@@ -6,7 +6,7 @@ import type { SettingsTabSpec } from "../../schemas/settingsTab";
 import type { FoundFunction, SavedCall } from "../../schemas/pluginApis";
 import { enabledPlugins } from "../../adapters/plugins";
 import { exploreFunctions } from "../../pluginApis/explore";
-import { callSnippets } from "../../pluginApis/calls";
+import { callSnippets, looksReadOnly } from "../../pluginApis/calls";
 import { camelCase } from "../../bits/text";
 
 /** Most functions shown at once, so a huge plugin doesn't freeze the settings page. */
@@ -63,6 +63,15 @@ export const pluginApisTab: SettingsTabSpec = {
                 await saveCalls();
               })
           )
+          .addToggle((t) =>
+            t
+              .setTooltip("Run by itself: in notes, run this call every time the note is shown. Only for calls that just read something.")
+              .setValue(!!c.autoRun)
+              .onChange(async (v) => {
+                c.autoRun = v;
+                await saveCalls();
+              })
+          )
           .addExtraButton((b) => b.setIcon("code").setTooltip(`Copy for a script: ${snip.code}`).onClick(() => copy(snip.code)))
           .addExtraButton((b) => b.setIcon("file-text").setTooltip(`Copy for a note: ${snip.note}`).onClick(() => copy(snip.note)))
           .addExtraButton((b) =>
@@ -78,7 +87,7 @@ export const pluginApisTab: SettingsTabSpec = {
       }
     }
     if (s.savedCalls.length) {
-      el.createEl("p", { cls: "setting-item-description", text: "Rename a label in its box (camelCase). Changes apply straight away; reopen this tab to see the new names in the list." });
+      el.createEl("p", { cls: "setting-item-description", text: "Rename a label in its box (camelCase). The switch is \"Run by itself\": when it's on, a note runs the call every time it's shown; when it's off, the note shows a ▶ button instead. Keep it off for anything that creates, changes or deletes. Changes apply straight away; reopen this tab to see new names in the list." });
     }
 
     // ---- Find functions in a plugin ----
@@ -151,7 +160,7 @@ function drawResults(
         b.setButtonText("Save").onClick(async () => {
           const pluginKey = camelCase(info.name) || camelCase(pluginId);
           const label = freeLabel(plugin.settings.savedCalls, pluginKey, camelCase(f.path.split(".").pop()!));
-          plugin.settings.savedCalls.push({ pluginId, pluginKey, label, path: f.path });
+          plugin.settings.savedCalls.push({ pluginId, pluginKey, label, path: f.path, autoRun: looksReadOnly(f.path) });
           await saveCalls();
           new Notice(`Saved as api.${pluginKey}.${label}`);
           redraw();

@@ -104,8 +104,10 @@ A saved call then works:
 | Where | How |
 |---|---|
 | In a script or block | `api.storyLine.getCategories()` (or `op.api.…`) |
-| In a note | `` `partner-api-storyLine.getCategories` ``: runs each time the note is shown, and shows the answer (lists are joined with commas, things with a name show their name) |
+| In a note | `` `partner-api-storyLine.getCategories` ``: shows the answer (lists are joined with commas, things with a name show their name). With **Run by itself** on, it runs every time the note is shown; with it off, the note shows a ▶ button and runs only when clicked. |
 | From other plugins | `app.plugins.plugins["obsidian-partner"].api.plugins.storyLine.getCategories()` |
+
+**Run by itself** starts on for calls whose names say they only read (`get…`, `list…`, `find…`, `count…`, `is…`, `has…`), and off for everything else. Keep it off for anything that creates, changes or deletes, so opening a note never does that by surprise.
 
 Each saved call has buttons to copy it for a script or for a note. Partner looks the function up again on every call, so it keeps working when the other plugin reloads. If a plugin update moves the function, the note shows the label in red, and its tooltip says why.
 
