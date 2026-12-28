@@ -1,6 +1,7 @@
 // Bits about templates.
 import { normalizePath } from "obsidian";
-import { app, settings } from "../core/context";
+import { settings } from "../core/context";
+import { otherTemplatesFolder } from "../adapters/templater";
 
 /** The templates folder: Settings → Templates folder, else Templater's, else the core Templates plugin's. */
 export function templatesFolder(): string {
@@ -11,10 +12,6 @@ export function templatesFolder(): string {
 
 /** The templates folder Templater or core Templates uses ("" if neither has one). */
 export function detectedTemplatesFolder(): string {
-  const a = app() as any;
-  const found =
-    a.plugins?.plugins?.["templater-obsidian"]?.settings?.templates_folder ||
-    a.internalPlugins?.plugins?.templates?.instance?.options?.folder ||
-    "";
-  return found ? normalizePath(String(found)) : "";
+  const found = otherTemplatesFolder();
+  return found ? normalizePath(found) : "";
 }

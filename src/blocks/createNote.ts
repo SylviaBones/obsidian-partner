@@ -7,6 +7,7 @@ import { safeName } from "../bits/text";
 import { templatesFolder } from "../bits/templates";
 import { openNote } from "./openNote";
 import { notice } from "./notice";
+import { runTemplater } from "../adapters/templater";
 
 /** A template by name ("T.Recipe"), path inside the templates folder, or full vault path. Null if not found. */
 export function findTemplate(template: string | TFile): TFile | null {
@@ -64,15 +65,7 @@ export async function createNote(options: CreateNoteOptions): Promise<TFile | nu
 
 /** Use Templater when it's installed; otherwise fill in the basics ({{title}}, {{date}}, {{time}}). */
 async function applyTemplate(file: TFile, template: TFile): Promise<void> {
-  const templater = (app() as any).plugins?.plugins?.["templater-obsidian"]?.templater;
-  if (templater?.write_template_to_file) {
-    try {
-      await templater.write_template_to_file(template, file);
-      return;
-    } catch (e) {
-      console.warn("[Partner] Templater failed, using the basic fill-in", e);
-    }
-  }
+  if (await runTemplater(template, file)) return;
   const raw = await app().vault.read(template);
   const filled = raw.replace(/{{\s*(title|date|time)\s*(?::([^}]+))?}}/gi, (_m, key: string, fmt?: string) => {
     const k = key.toLowerCase();

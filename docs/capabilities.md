@@ -108,6 +108,14 @@ A single function is named after the function (`shout`), or after the file if th
 | `openNote(note, { newTab })` | Opens a note, or switches to its tab if it's already open | `src/blocks/openNote.ts` |
 | `findNotes({ where, folder, tag, name })` | Notes matching properties (`where: { type: "conglomerate" }`), a folder, a tag or part of a name, sorted by name | `src/blocks/findNotes.ts` |
 
+## Other plugins
+
+Partner only touches other plugins in `src/adapters/`, one file per plugin, so a change in their plugin is a one-file fix:
+
+| File | What Partner does with it |
+|---|---|
+| `src/adapters/templater.ts` | Reads Templater's (or core Templates') folder setting, and asks Templater to fill in a template. It never changes their settings. |
+
 ## From outside Partner
 
 Other plugins and snippets (QuickAdd, Templater, CustomJS) reach Partner through `app.plugins.plugins["obsidian-partner"].api`:
