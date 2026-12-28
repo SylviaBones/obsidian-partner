@@ -13,3 +13,38 @@
   background: var(--interactive-accent);
   color: var(--text-on-accent);
 }
+
+/* Inline buttons: `partner-btn-...` */
+.partner-btn {
+  font-size: var(--font-ui-small);
+  padding: 2px 10px;
+  height: auto;
+  margin: 0 2px;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+.partner-btn.is-missing {
+  opacity: 0.6;
+  border: 1px dashed var(--text-error);
+}
+
+/* Text box in Partner's ask windows */
+.partner-text-input {
+  width: 100%;
+}
+
+/* `partner-api-...` answers in notes */
+.partner-api-value {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--background-modifier-hover);
+}
+.partner-api-value.is-missing {
+  color: var(--text-error);
+  text-decoration: underline dashed;
+}
+
+/* Settings → Plugin APIs */
+.partner-api-group {
+  margin: 12px 0 0;
+}

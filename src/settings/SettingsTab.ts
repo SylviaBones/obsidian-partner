@@ -4,8 +4,9 @@ import type PartnerPlugin from "../main";
 import type { SettingsTabSpec } from "../schemas/settingsTab";
 import { generalTab } from "./tabs/general";
 import { extrasTab } from "./tabs/extras";
+import { pluginApisTab } from "./tabs/pluginApis";
 
-const TABS: SettingsTabSpec[] = [generalTab, extrasTab];
+const TABS: SettingsTabSpec[] = [generalTab, pluginApisTab, extrasTab];
 
 export class PartnerSettingTab extends PluginSettingTab {
   private current = TABS[0].id;

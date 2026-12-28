@@ -16,6 +16,8 @@ export function buildApi(partner: Partner) {
     get blocks() { return op.blocks; },
     get scripts() { return op.scripts; },
     get folders() { return op.folders; },
+    /** Your saved plugin calls, by plugin: api.storyLine.callThreads() */
+    get plugins() { return op.api; },
     /** Run a script's run() by its file name. */
     run: async (name: string): Promise<unknown> => {
       const s = partner.scripts.find((x) => x.name === name);
