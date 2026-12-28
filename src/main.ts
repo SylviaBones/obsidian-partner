@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS } from "./settings/defaults";
 import { PartnerSettingTab } from "./settings/SettingsTab";
 import { Partner } from "./core/partner";
 import { buildApi, type PartnerApi } from "./api";
+import { setContext } from "./core/context";
 
 export default class PartnerPlugin extends Plugin {
   settings!: PartnerSettings;
@@ -14,6 +15,7 @@ export default class PartnerPlugin extends Plugin {
 
   async onload() {
     await this.loadSettings();
+    setContext(this.app, this.settings);
     this.partner = new Partner(this);
     this.api = buildApi(this.partner);
     this.addSettingTab(new PartnerSettingTab(this.app, this));

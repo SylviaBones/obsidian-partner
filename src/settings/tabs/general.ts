@@ -3,7 +3,7 @@ import { Setting, debounce } from "obsidian";
 import type { SettingsTabSpec } from "../../schemas/settingsTab";
 import { SUBFOLDERS } from "../../schemas/folders";
 import { cleanFolderPath } from "../../bits/folders";
-import { templatesFolder } from "../../bits/templates";
+import { detectedTemplatesFolder } from "../../bits/templates";
 
 export const generalTab: SettingsTabSpec = {
   id: "general",
@@ -29,7 +29,7 @@ export const generalTab: SettingsTabSpec = {
           })
       );
 
-    const detected = templatesFolder(plugin.app, "");
+    const detected = detectedTemplatesFolder();
     new Setting(el)
       .setName("Templates folder")
       .setDesc(detected ? `Leave empty to use ${detected} (from Templater or core Templates).` : "Folder holding your templates.")

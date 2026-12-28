@@ -16,7 +16,7 @@ export function folderPaths(app: App, s: PartnerSettings): Op["folders"] {
     partner,
     snippets: joinPath(partner, SUBFOLDERS.snippets),
     blocks: joinPath(partner, SUBFOLDERS.blocks),
-    templates: templatesFolder(app, s.templatesFolder),
+    templates: templatesFolder(),
   };
 }
 
@@ -27,6 +27,7 @@ export function buildOp(app: App, settings: PartnerSettings): Op {
     bits: BITS,
     blocks: { ...BLOCKS },
     scripts: {},
+    api: {},
     folders: folderPaths(app, settings),
   };
 }

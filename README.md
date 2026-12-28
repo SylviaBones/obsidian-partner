@@ -29,18 +29,35 @@ Settings also has a **Templates folder**. If you leave it empty, Partner uses Te
 
 ## A script in a few lines
 
+`bit` (bits), `blc` (blocks), `api` (other plugins) and `op` (all of it) are already there inside every script and block file:
+
 ```js
-// y. Reference/partner-code/partner-snippets/hello.js
-module.exports = (op) => ({
-  run: () => new op.obsidian.Notice("Hello!"),          // the command "Run hello"
-  commands: [{ id: "today", name: "Show today", run: () => new op.obsidian.Notice(op.obsidian.moment().format("LL")) }],
-  api: { greet: (name) => `Hello, ${name}` },            // op.scripts.hello.greet("Sylvia")
-});
+// y. Reference/partner-code/partner-snippets/webthot.js  →  the command "Run webthot"
+module.exports = {
+  async run() {
+    const name = await blc.askName({ template: "T.WebThot" });   // starts with the template's prefix, e.g. "WT "
+    if (!name) return;
+    await blc.createNote({ name, folder: "WebThots", template: "T.WebThot" });
+  },
+};
+```
+
+A block of your own is just a function:
+
+```js
+// partner-blocks/shout.js  →  blc.shout("hi") = "HI!"
+module.exports = function shout(text) {
+  return text.toUpperCase() + "!";
+};
 ```
 
 ## Everything it can do
 
 The full list of bits, blocks and calls is in **[docs/capabilities.md](docs/capabilities.md)**.
+
+## Working on the code
+
+Coders are welcome in the backend too, not only in scripts and blocks. See **[CONTRIBUTING.md](CONTRIBUTING.md)** for where everything lives and how to add a bit or block. Partner is MIT licensed.
 
 ## Building it
 

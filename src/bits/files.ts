@@ -1,9 +1,10 @@
-// Bits about files.
-import { App, TFile, TFolder } from "obsidian";
+// Bits about files and folders in the vault.
+import { TFile, TFolder } from "obsidian";
+import { app } from "../core/context";
 
 /** Every file with this extension in a folder, subfolders included, sorted by path. Empty if the folder is missing. */
-export function filesIn(app: App, folder: string, extension: string): TFile[] {
-  const root = app.vault.getAbstractFileByPath(folder);
+export function filesIn(folder: string, extension = "md"): TFile[] {
+  const root = app().vault.getAbstractFileByPath(folder);
   if (!(root instanceof TFolder)) return [];
   const out: TFile[] = [];
   const walk = (f: TFolder) => {
@@ -17,9 +18,19 @@ export function filesIn(app: App, folder: string, extension: string): TFile[] {
 }
 
 /** Make sure a folder exists, creating it (and any missing parents) if needed. */
-export async function ensureFolder(app: App, folder: string): Promise<void> {
-  if (!folder || app.vault.getAbstractFileByPath(folder)) return;
+export async function ensureFolder(folder: string): Promise<void> {
+  if (!folder || app().vault.getAbstractFileByPath(folder)) return;
   const i = folder.lastIndexOf("/");
-  if (i > 0) await ensureFolder(app, folder.slice(0, i));
-  await app.vault.createFolder(folder);
+  if (i > 0) await ensureFolder(folder.slice(0, i));
+  await app().vault.createFolder(folder);
+}
+
+/** A note by vault path, path without .md, or note name (the way links find notes). Null if none. */
+export function getNote(nameOrPath: string | TFile | null | undefined): TFile | null {
+  if (!nameOrPath) return null;
+  if (nameOrPath instanceof TFile) return nameOrPath;
+  const v = app().vault;
+  const direct = v.getAbstractFileByPath(nameOrPath) ?? v.getAbstractFileByPath(`${nameOrPath}.md`);
+  if (direct instanceof TFile) return direct;
+  return app().metadataCache.getFirstLinkpathDest(nameOrPath.replace(/\.md$/, ""), "") ?? null;
 }
